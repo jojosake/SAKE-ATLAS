@@ -1313,6 +1313,20 @@ def build_home(items, order, prefs, meta):
     rest = [i for i in recent if i is not lead]
     fold = "".join(f'<li style="--i:{n}"{f" class=also-{n + 2}" if n < 2 else ""}>{card(i, base)}</li>' for n, i in enumerate(rest))
     latest_cards = "".join(f'<div class="hc hc-{n + 1}">{card(i, base)}</div>' for n, i in enumerate(([lead] if lead else []) + rest[:2]))
+    # 「選一張翻開」用的資料：有照片的酒（翻開後由 site.js 組成和其他地方一樣的圖鑑卡）
+    pick_items = []
+    for i in items:
+        if not i["photo"] or re.match(r"^https?://", i["photo"]):
+            continue
+        stem = i["photo"].rsplit(".", 1)[0]
+        no = re.sub(r"^\D+0*", "", i["id"]) or i["id"]
+        pp = i.get("pref")
+        pick_items.append({"i": i["id"], "no": f"{int(no):03d}" if no.isdigit() else no, "b": i["brand"],
+                           "n": i["name"] if i["name"] and i["name"] != i["brand"] else "",
+                           "l": (float(f'{float(i["like"]):g}') if i["like"] is not None else None), "p": i["prefName"] or "產地未記錄",
+                           "c": pp["area"]["color"] if pp else "#8792a8", "f": stem, "s": 1 if HAS_SMALL.get(stem) else 0,
+                           "w": 1 if (i["latest"] and i["latest"] == STATE.get("newest")) else 0,
+                           "d": 1 if (i["like"] is not None and float(i["like"]) >= DENDO) else 0})
     # 酒酒這一列：左邊是酒酒本人與自我介紹（對話框），中間牠幫你抽一支，右邊是牠最近喝的那支
     about = load_about()
     me_title = about.get("首頁標題", "").strip() or "我是酒酒"
@@ -1335,12 +1349,15 @@ def build_home(items, order, prefs, meta):
       {contact_links("contact-links is-me")}
     </div>
     <div class="host-col is-lucky">
-      <div class="bub"><p class="bub-t">不知道喝什麼？<span class="nw">我幫你抽一支。</span></p><p class="bub-s">從 {len(items)} 支酒裡隨機翻出一支。</p></div>
-      <a class="deck" href="{base}sake/" data-lucky aria-label="抽一支：隨機翻出一支酒"><i></i><i></i><i></i></a>
-      <a class="btn-lucky" href="{base}sake/" data-lucky>{icon("dice")}抽一支</a>
+      <div class="bub has-act"><div class="bub-txt"><p class="bub-t">不知道喝什麼？<span class="nw">選一張，我幫你翻。</span></p><p class="bub-s" data-pick-hint>從 {len(pick_items)} 支酒裡隨機抽出，翻開才知道是哪一支。</p></div><button type="button" class="btn is-ghost pick-again" data-reshuffle hidden>重新洗牌</button></div>
+      <div class="pick-wrap">
+        <div class="picks" data-picks>{"".join(f'<div class="pick pick-{n + 1}"><div class="pick-in"><button type="button" class="pick-back" aria-label="翻開第 {n + 1} 張卡"><i></i></button><div class="pick-front"></div></div></div>' for n in range(5))}</div>
+      </div>
+
+      <script type="application/json" id="pick-data">{json.dumps({"base": base, "dendo": seal("殿堂", "is-shu", tilt=-5), "items": pick_items}, ensure_ascii=False)}</script>
     </div>
     <div class="host-col is-latest">
-      <div class="bub"><p class="bub-t"><span class="one">我最近喝了這支。</span><span class="many">我最近喝了這幾支。</span></p>{f'<p class="bub-s">最新的一支：{esc(latest_when)}</p>' if latest_when else ""}</div>
+      <div class="bub"><p class="bub-t">我最近喝的。</p>{f'<p class="bub-s">最新的一支：{esc(latest_when)}</p>' if latest_when else ""}</div>
       <div class="host-card">{latest_cards}</div>
     </div>
   </div>
@@ -2341,6 +2358,7 @@ ROUTER_JS = r"""
 (() => {
   const P = JSON.parse(document.getElementById("sa-pages").textContent);
   const IMG = JSON.parse(document.getElementById("sa-img").textContent);
+  window.SA_IMG = IMG;
   window.SA_ASSET = (p) => {
     const m = String(p).match(/assets\/(images|scenes)\/([\w-]+?)(?:-640)?\.webp$/);
     return (m && IMG[m[1] + "/" + m[2]]) || p;

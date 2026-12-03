@@ -178,3 +178,5 @@ python3 tools/paint_scenes.py yamagata
 ## 在自己電腦上建置（選用）
 
 `python build.py` 會產生 `dist/`（網站）與 `preview.html`（單檔預覽）。單檔預覽要把全部照片重新壓一次，比較花時間；只想看網站的話可以跳過：`SA_NO_PREVIEW=1 python build.py`。
+
+想檢查首頁「酒酒這一列」在各種螢幕寬度下有沒有對齊，可以在建置後執行 `python tools/check_align.py`（需要先 `pip install playwright` 並 `playwright install chromium`）。這只是檢查用的工具，網站本身不需要它。
