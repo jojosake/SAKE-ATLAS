@@ -2021,76 +2021,6 @@ a.tile.is-map:hover { box-shadow: inset 0 0 0 1.5px var(--ai); }
   .zk-head { align-self: start; }
 }
 
-/* ═════════ 首頁：酒酒這一列（地圖正下方） ═════════
-   左：酒酒本人；接著是牠的自我介紹（對話框）、牠幫你抽一支、牠最近喝的那一支。
-   三個對話框的尖角都指向酒酒，像牠在跟你說話。 */
-.host { background: var(--paper-3); }
-.host-in {
-  max-width: var(--max); margin: 0 auto; padding: clamp(36px, 5vw, 64px) var(--pad);
-  display: grid; grid-template-columns: clamp(170px, 17vw, 230px) minmax(0, 1fr) clamp(200px, 18vw, 232px) clamp(200px, 18vw, 232px);
-  gap: clamp(16px, 2vw, 28px); align-items: stretch;
-}
-.host-cat { align-self: center; }
-.host .me-art { width: 100%; }
-/* 對話框 */
-.bub { position: relative; padding: 16px 18px 17px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--rule); }
-.bub::before { content: ""; position: absolute; left: -7px; top: 34px; width: 14px; height: 14px; background: #fff; box-shadow: inset 1.5px -1.5px 0 var(--rule); transform: rotate(45deg); border-radius: 0 0 0 3px; }
-.bub-t { margin: 0; font: 800 clamp(17px, 1.5vw, 20px)/1.45 var(--f-text); color: var(--ai-deep); }
-.bub-s { margin: 5px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
-.bub.is-me { padding: clamp(20px, 2.2vw, 30px) clamp(20px, 2.4vw, 32px); align-self: center; }
-.bub.is-me::before { top: clamp(40px, 5vw, 64px); }
-.bub.is-me h2, .host section h2 { margin: 0; font: 700 15px/1.4 var(--f-text); letter-spacing: .16em; color: var(--ink-2) !important; }
-.bub.is-me .me-seal .seal { --fs: 15px; }
-.bub-lead { margin: 8px 0 12px; font: 850 clamp(28px, 3vw, 40px)/1.15 var(--f-text); color: var(--ai-deep); }
-.bub.is-me > p:not(.bub-lead):not(.contact-links) { margin: 0 0 8px; font-size: 14.5px; line-height: 1.85; color: var(--ink-2); }
-.bub.is-me .contact-links { margin-top: 12px !important; }
-.host-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.host-col .bub::before { top: 22px; }
-/* 抽一支：一疊蓋著的圖鑑卡 */
-.deck { position: relative; flex: 1; min-height: 150px; display: block; }
-.deck i {
-  position: absolute; left: 50%; top: 50%; width: min(46%, 104px); aspect-ratio: 9 / 16; border-radius: 10px;
-  background: var(--ai-deep); color: rgb(255 255 255 / .09);
-  background-image: var(--seigaiha), var(--seigaiha); background-size: 28px 14px, 28px 14px; background-position: 0 0, 14px 7px;
-  box-shadow: inset 0 0 0 4px var(--ai-deep), inset 0 0 0 5px rgb(255 255 255 / .35), 0 10px 18px -10px rgb(14 26 51 / .6);
-  transform: translate(-50%, -50%) rotate(var(--r)) translateX(var(--x)); transition: transform 320ms var(--ease-out);
-}
-.deck i:nth-child(1) { --r: -12deg; --x: -26%; }
-.deck i:nth-child(2) { --r: 9deg; --x: 26%; }
-.deck i:nth-child(3) { --r: -2deg; --x: 0%; }
-@media (hover: hover) {
-  .host-col.is-lucky:hover .deck i:nth-child(1) { --r: -20deg; --x: -46%; }
-  .host-col.is-lucky:hover .deck i:nth-child(2) { --r: 17deg; --x: 46%; }
-  .host-col.is-lucky:hover .deck i:nth-child(3) { transform: translate(-50%, -62%) rotate(-2deg); }
-}
-.host-col .btn-lucky { align-self: stretch; }
-.host-card { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
-.host-card .card { width: min(100%, 210px); }
-/* 這一列之後的「更早喝的」 */
-.fold { padding-top: clamp(40px, 6vw, 72px); }
-
-@media (max-width: 1080px) {
-  .host-in { grid-template-columns: clamp(140px, 20vw, 200px) minmax(0, 1fr) minmax(0, 1fr); }
-  .host-cat { grid-row: 1; }
-  .bub.is-me { grid-column: 2 / -1; }
-  .host-col.is-lucky { grid-column: 1 / 3; }
-  .host-col.is-latest { grid-column: 3; }
-  .host-col .bub::before { display: none; }
-}
-@media (max-width: 640px) {
-  .host-in { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding-block: 28px; }
-  .host-cat { align-self: start; }
-  .bub.is-me { grid-column: 2; padding: 14px 16px 16px; }
-  .bub.is-me::before { top: 26px; }
-  .bub-lead { font-size: 26px; margin: 6px 0 8px; }
-  .host-col.is-lucky, .host-col.is-latest { grid-column: 1 / -1; }
-  .host-col.is-lucky { flex-direction: row; align-items: center; flex-wrap: wrap; }
-  .host-col.is-lucky .bub { flex: 1 1 100%; }
-  .host-col.is-lucky .deck { flex: 0 0 96px; min-height: 96px; }
-  .host-col.is-lucky .btn-lucky { flex: 1; align-self: center; }
-  .host-card .card { width: min(62%, 230px); }
-}
-
 /* ═════════ 酒款卡：酒酒說 ═════════
    頭像放大，寬度和票根的日期章一樣（86px），對話框的左邊線對齊票根的虛線 */
 .say { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 0; align-items: start; margin-top: 10px; }
@@ -2105,51 +2035,12 @@ a.tile.is-map:hover { box-shadow: inset 0 0 0 1.5px var(--ai); }
 .zk .tile { flex: 1 1 112px; }
 .zk .tile.is-ring, .zk .tile.is-map { flex-basis: 136px; }
 @media (max-width: 900px) { .zk .tile, .zk .tile.is-ring, .zk .tile.is-map { flex: 1 1 42%; } }
-@media (max-width: 640px) {
-  .bub.is-me .me-seal { top: -.7em; }
-  .bub.is-me .me-seal .seal { --fs: 12px; }
-  .bub-lead { margin-top: 10px; }
-}
 .say { margin-top: 8px; }
 .say-cat { width: 64px; height: 64px; }
 .say-b { margin-top: 2px; padding: 8px 15px 9px; }
 .zk.sk { height: clamp(540px, calc(100svh - var(--top-h) - 28px), 860px); margin-top: 12px; }
 .zk-rest { padding-bottom: 10px; }
 @media (max-width: 900px) { .zk.sk { height: auto; } .say-cat { width: 58px; height: 58px; } }
-
-/* ═════════ 酒酒這一列：滿版，跟著螢幕變寬 ═════════
-   酒酒放大；介紹框有上限（字不會拉太長）；抽一支的牌堆變大；最近喝的在寬螢幕上多顯示幾張 */
-.host-in {
-  grid-template-columns: clamp(180px, 16vw, 320px) minmax(360px, 1.25fr) minmax(200px, .5fr) auto;
-  gap: clamp(16px, 2vw, 40px);
-}
-.bub.is-me { max-width: 640px; width: 100%; justify-self: start; }
-.bub.is-me > p:not(.bub-lead):not(.contact-links) { font-size: clamp(14.5px, .95vw, 16.5px); }
-.bub-lead { font-size: clamp(28px, 2.5vw, 46px); text-wrap: balance; }
-.host-col.is-latest { min-width: 0; }
-.host-card { display: flex; align-items: flex-end; justify-content: flex-start; gap: clamp(12px, 1.2vw, 20px); }
-.host-card .hc { flex: none; width: clamp(184px, 11.8vw, 244px); }
-.host-card .card { width: 100%; }
-.hc-2, .hc-3, .bub-t .many { display: none; }
-.deck i { width: min(44%, 150px); }
-@media (min-width: 1500px) {
-  .hc-2, .bub-t .many { display: block; } .bub-t .one { display: none; }
-  .fold-track > li.also-2 { display: none; }
-}
-@media (min-width: 1900px) {
-  .hc-3 { display: block; }
-  .fold-track > li.also-3 { display: none; }
-}
-@media (max-width: 1080px) {
-  .host-in { grid-template-columns: clamp(140px, 20vw, 200px) minmax(0, 1fr) minmax(0, 1fr); }
-  .bub.is-me { max-width: none; }
-  .host-card { justify-content: center; }
-  .host-card .hc { width: min(100%, 230px); }
-}
-@media (max-width: 640px) {
-  .host-in { grid-template-columns: 96px minmax(0, 1fr); }
-  .host-card .hc { width: min(62%, 230px); }
-}
 
 /* 酒款卡的「酒酒說」頭像：改成臉部特寫（眼睛和鼻子），五官放大才看得清楚 */
 .say-cat { width: 68px; height: 68px; background-color: #1a1513; background-size: 240% auto; background-position: 61.4% 25.7%; }
@@ -2158,3 +2049,125 @@ a.tile.is-map:hover { box-shadow: inset 0 0 0 1.5px var(--ai); }
 .say { align-items: center; }
 .say-b { margin-top: 0; }
 .say-b::before { top: 50%; margin-top: -6px; }
+
+/* ═════════════════════════════════════════════════════════════
+   首頁：酒酒這一列（地圖正下方）
+   一個共用的兩排格線，對齊不依賴內容：
+     第一排＝三個對話框（等高）；第二排＝蓋著的卡與最近喝的卡（等高、上下切齊）。
+     酒酒與自我介紹跨兩排：介紹框的上緣對齊第一排、下緣對齊第二排。
+   四欄都用比例寬度，左右貼齊邊距，欄與欄之間只有一個固定的間距。
+   ═════════════════════════════════════════════════════════════ */
+.host { background: var(--paper-3); }
+.host-in {
+  --g: clamp(16px, 1.8vw, 32px);            /* 欄距（三個間距永遠相等） */
+  --host-h: clamp(250px, 17vw, 340px);      /* 第二排的最小高度（介紹文字比較長時會跟著變高） */
+  max-width: var(--max); margin: 0 auto; padding: clamp(36px, 5vw, 64px) var(--pad);
+  display: grid; column-gap: var(--g); row-gap: 14px;
+  grid-template-columns: clamp(170px, 15vw, 320px) minmax(320px, 1.15fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--host-h), 1fr);
+}
+.host-col { display: contents; }
+.host-cat { grid-column: 1; grid-row: 1 / 3; align-self: center; min-width: 0; }
+.host .me-art { width: 100%; }
+.bub.is-me { grid-column: 2; grid-row: 1 / 3; }
+.host-col.is-lucky > .bub { grid-column: 3; grid-row: 1; }
+.pick-wrap { grid-column: 3; grid-row: 2; }
+.host-col.is-latest > .bub { grid-column: 4; grid-row: 1; }
+.host-card { grid-column: 4; grid-row: 2; }
+
+/* 對話框：尖角在左側正中間，指向酒酒 */
+.bub { position: relative; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 14px 18px 15px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--rule); }
+.bub::before { content: ""; position: absolute; left: -7px; top: 50%; margin-top: -7px; width: 14px; height: 14px; background: #fff; box-shadow: inset 1.5px -1.5px 0 var(--rule); transform: rotate(45deg); border-radius: 0 0 0 3px; }
+.bub-t { margin: 0; font: 800 clamp(16px, 1.35vw, 20px)/1.45 var(--f-text); color: var(--ai-deep); }
+.bub-s { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+/* 自我介紹：內容靠上，IG／信箱貼齊下緣（和右邊卡片的下緣同一條線） */
+.bub.is-me { justify-content: flex-start; padding: clamp(20px, 2.2vw, 32px) clamp(20px, 2.4vw, 34px); }
+.bub.is-me h2, .host section h2 { margin: 0; font: 700 15px/1.4 var(--f-text); letter-spacing: .16em; color: var(--ink-2) !important; }
+.bub.is-me .me-seal .seal { --fs: 15px; }
+.bub-lead { margin: 8px 0 12px; font: 850 clamp(28px, 2.5vw, 46px)/1.15 var(--f-text); color: var(--ai-deep); text-wrap: balance; }
+.bub.is-me > p:not(.bub-lead):not(.contact-links) { margin: 0 0 8px; max-width: 38em; font-size: clamp(14.5px, .95vw, 16.5px); line-height: 1.85; color: var(--ink-2); }
+.bub.is-me .contact-links { margin-top: auto !important; padding-top: 12px; }
+
+/* 選一張翻開：一排蓋著的圖鑑卡，高度填滿第二排（扣掉下面一行提示），張數依欄寬自動決定 */
+.pick-wrap { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.picks { flex: 1 1 0; min-height: 0; container-type: size; display: flex; gap: 10px; }
+/* 每張卡平分欄寬、填滿高度（卡背是花紋，比例可以跟著格子變；翻開後照片依格子裁切） */
+.pick { flex: 1 1 0; min-width: 0; height: 100%; perspective: 900px; }
+.pick-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 620ms cubic-bezier(.2, .8, .2, 1); }
+.pick.is-open .pick-in { transform: rotateY(180deg); }
+.pick-back, .pick-front { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 12px; }
+.pick-back {
+  display: grid; place-items: center; padding: 0; border: 0; cursor: pointer; overflow: hidden;
+  background-color: var(--ai-deep); color: rgb(255 255 255 / .09);
+  background-image: var(--seigaiha), var(--seigaiha); background-size: 26px 13px, 26px 13px; background-position: 0 0, 13px 6.5px;
+  box-shadow: inset 0 0 0 5px var(--ai-deep), inset 0 0 0 6px rgb(255 255 255 / .38);
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+}
+.pick-back i { width: 44%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, transparent 0 24%, #fff 25% 46%, transparent 47% 66%, #fff 67% 88%, transparent 89%); opacity: .9; }
+.pick-back:disabled { cursor: default; }
+@media (hover: hover) {
+  .pick:not(.is-open) .pick-back:hover { transform: translateY(-3%); box-shadow: inset 0 0 0 5px var(--ai-deep), inset 0 0 0 6px rgb(255 255 255 / .85), 0 16px 22px -14px rgb(14 26 51 / .7); }
+}
+.pick-back:focus-visible { outline: 2.5px solid var(--aka); outline-offset: 3px; }
+.pick-front { transform: rotateY(180deg); }
+.pick-front .card, .pick-front .c-cover { display: block; width: 100%; height: 100%; aspect-ratio: auto; }
+.pick-front .c-cover { box-shadow: none; }
+.pick-front .c-name, .pick-front .c-pref { display: none; }
+/* 張數：依這一欄的寬度（每張大約 120–170px 寬） */
+.pick-3, .pick-4, .pick-5 { display: none; }
+@container (min-width: 340px) { .pick-3 { display: block; } }
+@container (min-width: 640px) { .pick-4 { display: block; } }
+@container (min-width: 800px) { .pick-5 { display: block; } }
+/* 提示文字與「重新洗牌」放在上面的對話框裡，蓋著的卡才能填滿整排、和右邊的卡下緣切齊 */
+.bub.has-act { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.bub-txt { min-width: 0; }
+.pick-again { flex: none; min-height: 34px; padding: 0 13px; font-size: 13px; white-space: nowrap; }
+.pick-again[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .pick-in, .pick-back { transition: none; } }
+
+/* 最近喝的：卡片填滿第二排的高度，照片依格子裁切（不堅持整支入鏡），和左邊蓋著的卡上下切齊 */
+.host-card { display: flex; gap: 10px; min-width: 0; min-height: 0; }
+.host-card .hc { position: relative; flex: 1 1 0; min-width: 0; }
+/* 卡片用絕對定位填滿格子：照片本身的比例不會把這一排撐高 */
+.host-card .card { position: absolute; inset: 0; display: block; }
+.host-card .card .c-cover { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: none; }
+.hc-2, .hc-3 { display: none; }
+@media (min-width: 1900px) { .hc-2 { display: block; } .fold-track > li.also-2 { display: none; } }
+@media (min-width: 2450px) { .hc-3 { display: block; } .fold-track > li.also-3 { display: none; } }
+.fold { padding-top: clamp(40px, 6vw, 72px); }
+
+/* 一般筆電與桌機（1181–1899px）：介紹框寬一點（文字行數變少、整列不會太高），最近喝的只有一張所以窄一點 */
+@media (max-width: 1899px) {
+  .host-in { grid-template-columns: clamp(170px, 15vw, 320px) minmax(320px, 1.5fr) minmax(0, 1.2fr) minmax(0, .62fr); }
+  .bub.is-me > p:not(.bub-lead):not(.contact-links) { font-size: 14px; line-height: 1.75; margin-bottom: 6px; }
+}
+/* 平板：上面一列是酒酒＋介紹；下面一列左邊選一張、右邊最近喝的（同樣兩排對齊） */
+@media (max-width: 1180px) {
+  .host-in {
+    --host-h: clamp(210px, 28vw, 300px);
+    grid-template-columns: clamp(130px, 18vw, 190px) minmax(0, 1fr) minmax(0, .8fr);
+    grid-template-rows: auto auto minmax(var(--host-h), 1fr);
+  }
+  .host-cat { grid-column: 1; grid-row: 1; }
+  .bub.is-me { grid-column: 2 / 4; grid-row: 1; }
+  .host-col.is-lucky > .bub { grid-column: 1 / 3; grid-row: 2; }
+  .pick-wrap { grid-column: 1 / 3; grid-row: 3; }
+  .host-col.is-latest > .bub { grid-column: 3; grid-row: 2; }
+  .host-card { grid-column: 3; grid-row: 3; }
+  .host-col > .bub::before { display: none; }
+}
+/* 手機：一欄往下排；蓋著的卡三張排滿一列，最近喝的卡是一張橫幅 */
+@media (max-width: 640px) {
+  .host-in { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: none; row-gap: 12px; padding-block: 28px; }
+  .host-cat { grid-column: 1; grid-row: auto; align-self: start; }
+  .bub.is-me { grid-column: 2; grid-row: auto; padding: 14px 16px 16px; }
+  .bub.is-me::before { top: 30px; margin-top: 0; }
+  .bub.is-me .me-seal { top: -.7em; } .bub.is-me .me-seal .seal { --fs: 12px; }
+  .bub-lead { font-size: 26px; margin: 10px 0 8px; }
+  .host-col.is-lucky > .bub, .pick-wrap, .host-col.is-latest > .bub, .host-card { grid-column: 1 / -1; grid-row: auto; }
+  .picks { container-type: normal; flex: none; gap: 12px; }
+  .pick { flex: 1 1 0; height: auto; aspect-ratio: 9 / 16; }
+  .pick-3 { display: block; }
+  .pick-4, .pick-5 { display: none; }
+  .host-card { height: clamp(220px, 62vw, 300px); }
+}

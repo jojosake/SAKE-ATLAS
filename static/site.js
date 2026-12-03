@@ -726,6 +726,55 @@
     upd();
   }
 
+  /* ───────── 首頁：選一張翻開（一排蓋著的圖鑑卡，點一張原地翻面） ───────── */
+  const picks = $("[data-picks]");
+  if (picks && !picks.dataset.ready) {
+    picks.dataset.ready = "1";
+    const pd = JSON.parse($("#pick-data").textContent);
+    const again = $("[data-reshuffle]"), hint = $("[data-pick-hint]");
+    const used = new Set();
+    const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const src = (it) => (window.SA_IMG ? window.SA_IMG["images/" + it.f] || "" : `${pd.base}assets/images/${it.f}${it.s ? "-640" : ""}.webp`);
+    const meter = (v) => `<span class="meter" role="img" aria-label="喜歡程度 ${v} / 5">${[0, 1, 2, 3, 4].map((k) => `<i style="--f:${Math.max(0, Math.min(1, v - k)) * 100}%"></i>`).join("")}</span>`;
+    const cardHTML = (it) =>
+      `<a class="card" href="${pd.base}sake/${it.i}/" style="--ac:${it.c}"><span class="c-cover is-photo">` +
+      `<img src="${src(it)}" alt="${h(it.b + " " + it.n)} 的酒瓶與酒杯" decoding="async">` +
+      `<span class="c-info"><span class="c-head"><span class="c-no">No.${h(it.no)}</span><span class="c-badges">${it.w ? '<span class="c-new">新</span>' : ""}` +
+      `${it.d ? `<span class="c-dendo" role="img" aria-label="殿堂">${pd.dendo}</span>` : ""}</span></span>` +
+      `<span class="c-foot"><span class="c-brand">${h(it.b)}</span>${it.n ? `<span class="c-name">${h(it.n)}</span>` : ""}` +
+      `<span class="c-line">${it.l != null ? `<span class="c-score"><b>${it.l}</b>${meter(it.l)}</span>` : '<span class="c-score is-none">尚未評分</span>'}` +
+      `<span class="c-pref"><i></i>${h(it.p)}</span></span></span></span></span></a>`;
+    const draw = () => {
+      let it, n = 0;
+      do { it = pd.items[Math.floor(Math.random() * pd.items.length)]; } while (used.has(it.i) && ++n < 40);
+      used.add(it.i);
+      return it;
+    };
+    $$(".pick", picks).forEach((pick) => {
+      const back = $(".pick-back", pick), front = $(".pick-front", pick);
+      back.addEventListener("click", () => {
+        if (!pd.items.length || pick.classList.contains("is-open")) return;
+        const it = draw();
+        front.innerHTML = cardHTML(it);
+        pick.classList.add("is-open");
+        back.disabled = true;
+        again.hidden = false;
+        hint.textContent = `翻到「${it.b}」。點那張卡看這支酒，或再翻一張。`;
+        setTimeout(() => { const a = $("a", front); if (a) a.focus({ preventScroll: true }); }, reduce.matches ? 0 : 620);
+      });
+    });
+    again.addEventListener("click", () => {
+      $$(".pick", picks).forEach((pick) => {
+        pick.classList.remove("is-open");
+        $(".pick-back", pick).disabled = false;
+        setTimeout(() => { $(".pick-front", pick).innerHTML = ""; }, reduce.matches ? 0 : 420);
+      });
+      again.hidden = true;
+      hint.textContent = "洗好了，再選一張。";
+      const first = $(".pick-back", picks); if (first) first.focus({ preventScroll: true });
+    });
+  }
+
   /* ───────── 抽一支：隨機翻出一支酒（不會抽到正在看的這一支） ───────── */
   $$("[data-lucky]").forEach((a) => {
     if (a.dataset.luckyReady) return;
