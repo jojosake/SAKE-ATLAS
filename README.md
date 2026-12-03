@@ -32,7 +32,7 @@ jpg、png、webp、heic（iPhone）都可以，不用先裁切或縮小。**請�
 
 ### 修改自我介紹
 
-首頁地圖下方的自我介紹寫在 `data/about.md`：在 GitHub 點開這個檔案 → 鉛筆圖示 → 修改 → Commit changes。每段的「## 標題」不要改，只改下面的文字；段落之間空一行就是換段。插圖是 `static/` 裡的 `jiujiu.webp`（第 1 格）、`jiujiu-sit.webp`（瞳孔修掉的第 1 格）、`jiujiu-eyes.png`（眼白遮罩），眼睛跟著游標靠它們；要換插圖請告訴 Claude 重新製作，直接替換會對不上眼睛位置。
+首頁地圖下方的自我介紹、「關於」頁的評分標準與聯絡說明都寫在 `data/about.md`（「## 首頁簡介」「## 評分標準」「## 聯絡」等段落）：在 GitHub 點開這個檔案 → 鉛筆圖示 → 修改 → Commit changes。每段的「## 標題」不要改，只改下面的文字；段落之間空一行就是換段。插圖是 `static/` 裡的 `jiujiu.webp`（第 1 格）、`jiujiu-sit.webp`（瞳孔修掉的第 1 格）、`jiujiu-eyes.png`（眼白遮罩），眼睛跟著游標靠它們；要換插圖請告訴 Claude 重新製作，直接替換會對不上眼睛位置。
 
 ### 換掉或刪除照片
 
@@ -102,7 +102,7 @@ Settings → Pages →「Custom domain」填入網域，依畫面指示到網域
 | `data/sake-master-v6-dynamic-id.xlsx` | **主要資料**：酒款主資料、品飲紀錄 |
 | `photos/` | **照片收件匣**：新照片放這裡，處理完會自動移走 |
 | `static/images/` | 處理好的網頁版照片（`t-品飲編號.webp`） |
-| `static/` | 樣式（site.css）、互動（site.js）、水墨背景、分享預覽圖 |
+| `static/` | 樣式（site.css）、互動（site.js）、水墨背景、分享預覽圖、字體授權檔 |
 | `data/about.md` | 首頁自我介紹的文字 |
 | `data/catalog-meta.json`、`data/prefectures.geojson` | 網站設定與地圖輪廓 |
 | `build.py` | 把資料轉成網站的程式 |
@@ -137,7 +137,7 @@ python3 build.py
 
 `build.py` 最上方的 `SITE`：
 
-- `contact_email`：填了之後，「關於」頁會出現合作與品飲會的聯絡方式。
+- `contact_email`、`instagram`：信箱與 IG 網址，會出現在首頁自我介紹、「關於」頁的聯絡區與頁尾。
 - `url`：用 GitHub Pages 時不用填，會自動帶入（用來產生 `sitemap.xml` 和分享預覽圖網址）。
 
 ## 殿堂朱印
@@ -171,4 +171,10 @@ python3 tools/paint_scenes.py yamagata
 
 ## 字型
 
-標題使用霞鶩文楷 TC（LXGW WenKai TC），內文使用 Noto Sans TC，皆由 Google Fonts 載入，不需另外上傳字型檔。
+全站使用**宙黑體 Zev Hei TC（N 版）**，SIL Open Font License 1.1 授權。GitHub 每次建置時會自動從 npm 下載固定版本的字體，放在網站自己的 `assets/fonts/` 裡提供，**不需要上傳字體檔**，也不依賴外部字體服務。授權檔在 `static/licenses/ZevHeiTC-LICENSE.md`，會跟著字體一起發布。
+
+想換字重或大小，改 `static/site.css`；想換成別套字體，改 `build.py` 的 `FONT_PKG`、`FONT_FACE` 與 `site.css` 的 `--f-text`。
+
+## 在自己電腦上建置（選用）
+
+`python build.py` 會產生 `dist/`（網站）與 `preview.html`（單檔預覽）。單檔預覽要把全部照片重新壓一次，比較花時間；只想看網站的話可以跳過：`SA_NO_PREVIEW=1 python build.py`。

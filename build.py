@@ -61,18 +61,19 @@ PREF_ALIAS = {
 DENDO = 4.5  # 殿堂門檻:喜歡程度達此分數,酒卡與酒款頁蓋「殿堂」朱印
 
 AREAS = [
-    {"key": "北海道", "color": "#7d97a6", "members": ["北海道"], "label": [387, 142]},
-    {"key": "東北", "color": "#b8646b", "members": ["青森", "岩手", "秋田", "宮城", "山形", "福島"], "label": [556, 318]},
-    {"key": "關東", "color": "#c68457", "members": ["茨城", "栃木", "群馬", "埼玉", "千葉", "東京", "神奈川"], "label": [548, 480]},
-    {"key": "中部", "color": "#7fa38b", "members": ["新潟", "富山", "石川", "福井", "山梨", "長野", "岐阜", "靜岡", "愛知"], "label": [336, 345]},
-    {"key": "近畿", "color": "#9a82b0", "members": ["三重", "滋賀", "京都", "大阪", "兵庫", "奈良", "和歌山"], "label": [363, 510]},
-    {"key": "中國", "color": "#5e8daa", "members": ["鳥取", "島根", "岡山", "廣島", "山口"], "label": [185, 399]},
-    {"key": "四國", "color": "#9caa5c", "members": ["德島", "香川", "愛媛", "高知"], "label": [270, 560]},
-    {"key": "九州", "color": "#cfa23c", "members": ["福岡", "佐賀", "長崎", "熊本", "大分", "宮崎", "鹿兒島", "沖繩"], "label": [108, 548]},
+    {"key": "北海道", "color": "#2c8fa3", "on": "#fff", "members": ["北海道"], "label": [387, 142]},
+    {"key": "東北", "color": "#b4487b", "on": "#fff", "members": ["青森", "岩手", "秋田", "宮城", "山形", "福島"], "label": [556, 318]},
+    {"key": "關東", "color": "#d9772b", "on": "#0e1a33", "members": ["茨城", "栃木", "群馬", "埼玉", "千葉", "東京", "神奈川"], "label": [548, 480]},
+    {"key": "中部", "color": "#3e9363", "on": "#fff", "members": ["新潟", "富山", "石川", "福井", "山梨", "長野", "岐阜", "靜岡", "愛知"], "label": [336, 345]},
+    {"key": "近畿", "color": "#7b5fb8", "on": "#fff", "members": ["三重", "滋賀", "京都", "大阪", "兵庫", "奈良", "和歌山"], "label": [363, 510]},
+    {"key": "中國", "color": "#3a6fc4", "on": "#fff", "members": ["鳥取", "島根", "岡山", "廣島", "山口"], "label": [185, 399]},
+    {"key": "四國", "color": "#8fa031", "on": "#0e1a33", "members": ["德島", "香川", "愛媛", "高知"], "label": [270, 560]},
+    {"key": "九州", "color": "#c9972b", "on": "#0e1a33", "members": ["福岡", "佐賀", "長崎", "熊本", "大分", "宮崎", "鹿兒島", "沖繩"], "label": [108, 548]},
 ]
 AREA_OF = {p: a for a in AREAS for p in a["members"]}
 
 ICONS = {
+    "dice": '<rect x="40" y="40" width="176" height="176" rx="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="92" cy="92" r="13" fill="currentColor"/><circle cx="164" cy="92" r="13" fill="currentColor"/><circle cx="128" cy="128" r="13" fill="currentColor"/><circle cx="92" cy="164" r="13" fill="currentColor"/><circle cx="164" cy="164" r="13" fill="currentColor"/>',
     "search": '<circle cx="112" cy="112" r="80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="168.57" y1="168.57" x2="224" y2="224" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>',
     "out": '<line x1="64" y1="192" x2="192" y2="64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="88 64 192 64 192 168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>',
     "prev": '<polyline points="160 208 80 128 160 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>',
@@ -467,6 +468,28 @@ def centroid(feature):
     return best or project(polys[0][0][0])
 
 
+MAP_BOX = "70 18 690 710"
+
+
+def japan_sprite(prefs):
+    """assets/japan.svg：全國輪廓（#jp）與每個縣（#p-縣代碼）。酒款卡的迷你地圖用。"""
+    ordered = sorted(prefs.values(), key=lambda p: p["code"])
+    land = "".join(f'<path d="{geo_path(p["feature"])}"/>' for p in ordered)
+    each = "".join(f'<symbol id="p-{p["slug"]}" viewBox="{MAP_BOX}"><path d="{geo_path(p["feature"])}"/></symbol>' for p in ordered)
+    return f'<svg xmlns="http://www.w3.org/2000/svg"><symbol id="jp" viewBox="{MAP_BOX}">{land}</symbol>{each}</svg>'
+
+
+def mini_map(p, base):
+    """酒款卡上的產地：一張小小的日本地圖，那個縣亮起來，外加一圈定位環（小縣也找得到）。"""
+    cx, cy = centroid(p["feature"])
+    x0, y0, w, h = (float(v) for v in MAP_BOX.split())
+    href = f"{base}assets/japan.svg"
+    return (f'<svg class="mini-map" viewBox="0 0 {w:g} {h:g}" aria-hidden="true">'
+            f'<use class="mm-land" href="{href}#jp" width="{w:g}" height="{h:g}"/>'
+            f'<use class="mm-here" href="{href}#p-{p["slug"]}" width="{w:g}" height="{h:g}"/>'
+            f'<circle class="mm-ring" cx="{cx - x0:.0f}" cy="{cy - y0:.0f}" r="46"/></svg>')
+
+
 def map_svg(prefs, base, current=None, labels=True, intro=False):
     mx = max(len(p["items"]) for p in prefs.values()) or 1
     ordered = sorted(prefs.values(), key=lambda p: p["code"])
@@ -525,7 +548,7 @@ def map_svg(prefs, base, current=None, labels=True, intro=False):
             parts.append(
                 f'<a class="{cls}" href="{base}pref/{p["slug"]}/" data-pref="{p["slug"]}" data-area="{esc(p["area"]["key"])}" '
                 f'data-name="{esc(p["name"])}" data-n="{n}" data-cx="{cx:.1f}" data-cy="{cy:.1f}" '
-                f'style="--c:{p["area"]["color"]};--k:{k:.3f};--d:{delay}ms" aria-label="{esc(p["name"])}，{n} 款"><path d="{d}"/></a>'
+                f'style="--c:{AI};--k:{k:.3f};--d:{delay}ms" aria-label="{esc(p["name"])}，{n} 款"><path d="{d}"/></a>'
             )
             dots.append(f'<circle class="pf-dot" data-pref="{p["slug"]}" cx="{cx:.1f}" cy="{cy:.1f}" r="{2.4 + 4.6 * k:.1f}" style="--d:{delay + 380}ms"/>')
         else:
@@ -599,6 +622,9 @@ def goshuin(it, size="card"):
     )
 
 
+STATE = {}      # 建置時的共用狀態（最新一次品飲的年月等）
+
+
 def card(it, base, extra=""):
     p = it["pref"]
     area = p["area"]["key"] if p else ""
@@ -616,30 +642,37 @@ def card(it, base, extra=""):
         peek1 = "・".join(x for x in [it.get("sakeType"), (f'精米 {it["polishLabel"]}' if it.get("polishLabel") else "")] if x) \
             or (f'{it["latest"][0]} 年 {it["latest"][1]} 月品飲' if it["latest"] else "")
     peek2 = "　".join(x for x in [it["prefName"], (it["riceList"][0] if it["riceList"] else "")] if x)
-    strip = ""
-    if it["aroma"]:
-        segs = "".join(f'<i style="--c:{AROMA_COLOR.get(FL_INFO.get(w, {}).get("fam"), AROMA_COLOR["其他"])}"></i>' for w in it["aroma"][:6])
-        strip = f'<span class="c-aroma" aria-hidden="true">{segs}</span>'
-    fx = (f'{strip}'
-          f'<span class="c-peek" aria-hidden="true"><b>{esc(peek1)}</b><small>{esc(peek2)}</small></span>')
+    # 圖鑑卡：照片滿版，所有資訊直接壓在卡面上——
+    # 上緣：編號、「新」、殿堂印；下緣：品牌、酒名、喜歡程度、產地（一顆區域色的小點）
+    ac = p["area"]["color"] if p else "#8792a8"
+    no = re.sub(r"^\D+0*", "", it["id"]) or it["id"]
+    no = f"{int(no):03d}" if no.isdigit() else no
+    is_new = bool(it["latest"]) and it["latest"] == STATE.get("newest")
+    title = it["name"] if it["name"] and it["name"] != it["brand"] else it["brand"]
+    score = (f'<span class="c-score"><b>{float(it["like"]):g}</b>{meter(it["like"], "喜歡程度")}</span>' if it["like"] is not None
+             else '<span class="c-score is-none">尚未評分</span>')
+    badges = ('<span class="c-new">新</span>' if is_new else "") + dendo_of(it)
+    info = (f'<span class="c-info"><span class="c-head"><span class="c-no">No.{esc(no)}</span><span class="c-badges">{badges}</span></span>'
+            f'<span class="c-foot"><span class="c-brand">{esc(it["brand"])}</span>'
+            + (f'<span class="c-name">{esc(title)}</span>' if title != it["brand"] else "")
+            + f'<span class="c-line">{score}<span class="c-pref"><i></i>{esc(it["prefName"] or "產地未記錄")}</span></span></span></span>')
     cover = (
-        f'<span class="c-cover is-photo{" is-fit" if abs(photo_dim(it)[0] / photo_dim(it)[1] - 9 / 16) > 0.02 else ""}">{photo_tag(it, base)}{fx}</span>' if it["photo"]
-        else f'<span class="c-cover">{goshuin(it)}{fx}</span>'
+        f'<span class="c-cover is-photo{" is-fit" if abs(photo_dim(it)[0] / photo_dim(it)[1] - 9 / 16) > 0.02 else ""}">{photo_tag(it, base)}{info}</span>' if it["photo"]
+        else f'<span class="c-cover is-label">{goshuin(it)}{info}</span>'
     )
     meta_bits = [b for b in [it.get("sakeType"), " / ".join(it["riceList"][:2])] if b]
     meta = "，".join(meta_bits) if meta_bits else "酒種與酒米未記錄"
-    title = it["name"] if it["name"] and it["name"] != it["brand"] else it["brand"]
     return (
         f'<a class="card{extra}" href="{base}sake/{it["id"]}/" '
         f'data-area="{esc(area)}" data-pref="{esc(p["slug"] if p else "")}" data-type="{esc(it.get("sakeType") or "")}" '
         f'data-rice="{esc(rice)}" data-photo="{1 if it["photo"] else 0}" data-note="{1 if (it.get("note") or it["notesAll"]) else 0}" '
-        f'data-latest="{latest}" data-order="{it["order"]}" data-pol="{it["polish"] or ""}" data-like="{it["like"] if it["like"] is not None else ""}" data-fl="{esc("|".join(it["aroma"] + it["palate"]))}" data-q="{esc(q)}">'
+        f'data-latest="{latest}" data-order="{it["order"]}" data-pol="{it["polish"] or ""}" data-like="{it["like"] if it["like"] is not None else ""}" data-fl="{esc("|".join(it["aroma"] + it["palate"]))}" data-q="{esc(q)}" style="--ac:{ac}">'
         f'{cover}'
+        # 清單檢視用的一列文字（酒帖檢視時隱藏）
         f'<span class="c-cap">'
-        f'{dendo_of(it)}<span class="c-title"><span class="c-brand">{esc(it["brand"])}</span>'
+        f'<span class="c-title"><span class="c-brand">{esc(it["brand"])}</span>'
         f'{"<span class=c-name>" + esc(title) + "</span>" if title != it["brand"] else ""}</span>'
-        f'<span class="c-meta">{esc(meta)}</span>'
-        f'{("<span class=c-fl>" + "　".join(esc(t) for t in (it["aroma"] + it["palate"])[:4]) + "</span>") if (it["aroma"] or it["palate"]) else ""}'
+        f'<span class="c-meta">{esc(meta)}</span>{score}'
         f'<span class="c-row" aria-hidden="true">'
         f'<span>{esc(it.get("brewery") or "")}</span><span>{esc(it["prefName"])}</span>'
         f'<span>{esc(it.get("sakeType") or "")}</span><span>{esc(" / ".join(it["riceList"]))}</span>'
@@ -866,9 +899,55 @@ GRAIN_DEFS = ('<defs><radialGradient id="rg" cx="50%" cy="48%" r="55%">'
               '<stop offset=".62" style="stop-color:var(--rice)"/><stop offset="1" style="stop-color:var(--rice)"/></radialGradient></defs>')
 
 # ───────────────────────── 頁面外框 ─────────────────────────
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
-         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">')
+# 字體：宙黑體 Zev Hei TC（N 版，OFL 授權）。建置時自動從 npm 下載固定版本的網頁字體，
+# 放進網站的 assets/fonts/，由網站自己提供（不依賴外部字體服務）。
+# 想改成手動提供，把套件裡的 css/ 與 woff2/ 放到 static/fonts/ 即可。
+FONT_PKG = "@chiron-fonts/zev-hei-tc-webfont-truetype"
+FONT_VER = "0.0.8"
+FONT_FACE = "zevheitc_n"
+FONT_OK = False
+
+
+def ensure_fonts(assets):
+    """把宙黑體的 woff2 切片與 css 放進 dist/assets/fonts/。回傳是否成功。"""
+    global FONT_OK
+    import tarfile, urllib.request, io
+    manual = STATIC / "fonts"
+    cache = ROOT / ".cache" / f"zev-hei-{FONT_VER}"
+    src = manual if (manual / "css" / f"{FONT_FACE}.css").exists() else cache
+    if not (src / "css" / f"{FONT_FACE}.css").exists():
+        url = f"https://registry.npmjs.org/{FONT_PKG}/-/{FONT_PKG.split('/')[-1]}-{FONT_VER}.tgz"
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                data = r.read()
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tf:
+                for m in tf.getmembers():
+                    n = m.name.replace("package/", "", 1)
+                    if m.isfile() and (n == f"css/{FONT_FACE}.css" or n.startswith(f"woff2/{FONT_FACE}/")):
+                        out = cache / n
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        out.write_bytes(tf.extractfile(m).read())
+            print(f"字體：已下載宙黑體 {FONT_VER}")
+        except Exception as e:
+            print(f"（字體下載失敗，網站會先用系統黑體顯示：{e}）")
+            FONT_OK = False
+            return False
+    dst = assets / "fonts"
+    (dst / "css").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src / "css" / f"{FONT_FACE}.css", dst / "css" / f"{FONT_FACE}.css")
+    shutil.copytree(src / "woff2" / FONT_FACE, dst / "woff2" / FONT_FACE, dirs_exist_ok=True)
+    lic = STATIC / "licenses" / "ZevHeiTC-LICENSE.md"
+    if lic.exists():
+        shutil.copy2(lic, dst / "LICENSE.md")
+    FONT_OK = True
+    return True
+
+
+def fonts_head(base):
+    if not FONT_OK:
+        return ""
+    return (f'<link rel="preload" href="{base}assets/fonts/woff2/{FONT_FACE}/t0/lgc.woff2" as="font" type="font/woff2" crossorigin>'
+            f'<link rel="stylesheet" href="{base}assets/fonts/css/{FONT_FACE}.css">')
 
 
 def abs_url(path):
@@ -887,6 +966,7 @@ def header_html(base, nav):
 <header class="top">
   <a class="mark" href="{base}"><span class="mark-en">SAKE ATLAS</span><span class="mark-zh">清酒產地圖鑑</span></a>
   <nav class="top-nav" aria-label="主選單">{nav_html}</nav>
+  <a class="lucky" href="{base}sake/" data-lucky title="隨機翻出一支酒">{icon("dice")}<span>抽一支</span></a>
   <form class="top-search" action="{base}sake/" role="search">
     <label class="sr" for="q-top">搜尋酒款</label>
     {icon("search")}
@@ -962,9 +1042,9 @@ def page(*, title, desc, depth, body, path, nav="", og_image="", body_class="", 
 <meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:locale" content="zh_TW">{head_extra}
 <meta name="color-scheme" content="light only">
-<meta name="theme-color" content="#f2f1eb">
+<meta name="theme-color" content="#f3f4f1">
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
-{FONTS}
+{fonts_head(base)}
 <link rel="stylesheet" href="{base}assets/site.css">
 <script>addEventListener("pagereveal",function(e){{if(!e.viewTransition||!window.navigation||!navigation.activation||!navigation.activation.from)return;var m=(navigation.activation.from.url||"").match(/\\/sake\\/(S\\d{{4}})\\//);if(!m||/\\/sake\\/S\\d{{4}}\\//.test(location.pathname))return;var go=function(){{var c=document.querySelector('a.card[href*="'+m[1]+'/"] .c-cover');if(c){{c.style.viewTransitionName="bottle";e.viewTransition.finished.finally(function(){{c.style.viewTransitionName=""}})}}}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go,{{once:true}});else go()}});</script>
 <script src="{base}assets/site.js" defer></script>
@@ -1078,7 +1158,7 @@ def me_section(about, base):
   <div class="me-inner">
     {art}
     <div class="me-body">
-      <h2 id="me-h"><span class="me-name">{esc(title)}{f'<span class="me-seal">{seal(sign, tilt=-6)}</span>' if sign else ""}</span></h2>
+      <h2 id="me-h"><span class="me-name">{esc(title)}{f'<span class="me-seal">{seal(sign, "is-shu", tilt=-6)}</span>' if sign else ""}</span></h2>
       {f'<p class="me-lead">{esc(lead)}</p>' if lead else ""}
       {md_html(intro)}
       {contact_links("contact-links is-me")}
@@ -1189,7 +1269,82 @@ def build_home(items, order, prefs, meta):
     photos = with_photo[:9]
     rec_prefs = sum(1 for p in prefs.values() if p["items"])
 
-    fold = "".join(f'<li style="--i:{n}">{card(i, base)}</li>' for n, i in enumerate(recent))
+    stamp_li = []
+    for a in AREAS:
+        for m in a["members"]:
+            p = prefs.get(m)
+            cls3 = " is-3" if len(m) >= 3 else ""
+            if p and p["items"]:
+                stamp_li.append(f'<li><a class="stamp is-on{cls3}" href="{base}pref/{p["slug"]}/" data-pref="{p["slug"]}" style="--ac:{a["color"]};--on:{a["on"]}" title="{esc(m)}：{len(p["items"])} 款">'
+                                f'<span aria-hidden="true">{esc(m)}</span><span class="sr">{esc(m)} {len(p["items"])} 款</span></a></li>')
+            else:
+                stamp_li.append(f'<li><span class="stamp is-off{cls3}" title="{esc(m)}：還沒喝過"><span aria-hidden="true">{esc(m)}</span><span class="sr">{esc(m)}，還沒喝過</span></span></li>')
+    stamps = "".join(stamp_li)
+    prog = []
+    for a in AREAS:
+        got = sum(1 for m in a["members"] if m in prefs and prefs[m]["items"])
+        n = sum(len(prefs[m]["items"]) for m in a["members"] if m in prefs)
+        done = " is-done" if got == len(a["members"]) else ""
+        prog.append(f'<li><a class="area{done}" href="{base}sake/?area={esc(a["key"])}" data-area="{esc(a["key"])}" style="--c:{a["color"]};--w:{got / len(a["members"]):.3f}">'
+                    f'<span>{esc(a["key"])}</span><i></i><em>{got}/{len(a["members"])} 縣</em><b>{n} 款</b></a></li>')
+    area_prog = "".join(prog)
+
+    # 最近喝過的：最新一支（有照片的）當主打，放大介紹；其餘排成橫向卷軸
+    lead = next((i for i in recent if i["photo"]), recent[0] if recent else None)
+    lead_html = ""
+    if lead:
+        lt = next((t for t in lead["tastings"] if t.get("ym")), lead["tastings"][0] if lead["tastings"] else {})
+        note = (lt.get("notes") or "").strip()
+        excerpt = note if len(note) <= 84 else note[:82].rstrip("，、。；： ") + "…"
+        when = fmt_date(lt.get("ym")) if lt.get("ym") else ""
+        where = re.sub(r"\s*[（(].*?[)）]\s*", "", lt.get("place") or lt.get("shop") or "")
+        nm = lead["name"] if lead["name"] != lead["brand"] else ""
+        facts = [x for x in (lead.get("sakeType"), lead.get("prefName"), (f'精米步合 {float(lead["polish"]):g}%' if lead.get("polish") else "")) if x]
+        score = (f'<span class="lead-score"><b>{float(lt["like"]):g}</b><small>喜歡程度／5</small></span>' if lt.get("like") is not None else "")
+        cover = (f'<span class="lead-img">{photo_tag(lead, base, sizes="(max-width: 900px) 70vw, 360px")}</span>' if lead["photo"]
+                 else f'<span class="lead-img is-label">{goshuin(lead, "cover")}</span>')
+        lead_html = (f'<a class="lead" href="{base}sake/{lead["id"]}/">{cover}<span class="lead-body">'
+                     f'<span class="lead-when">{esc(when)}{("　" + esc(where)) if where else ""}</span>'
+                     f'<span class="lead-brand">{esc(lead["brand"])}</span>'
+                     + (f'<span class="lead-name">{esc(nm)}</span>' if nm else "")
+                     + (f'<span class="lead-note">{esc(excerpt)}</span>' if excerpt else "")
+                     + f'<span class="lead-foot">{score}<span class="lead-facts">{"".join(f"<i>{esc(x)}</i>" for x in facts)}</span></span>'
+                     f'<span class="lead-go">讀這一頁{icon("arrow")}</span></span></a>')
+    rest = [i for i in recent if i is not lead]
+    fold = "".join(f'<li style="--i:{n}"{f" class=also-{n + 2}" if n < 2 else ""}>{card(i, base)}</li>' for n, i in enumerate(rest))
+    latest_cards = "".join(f'<div class="hc hc-{n + 1}">{card(i, base)}</div>' for n, i in enumerate(([lead] if lead else []) + rest[:2]))
+    # 酒酒這一列：左邊是酒酒本人與自我介紹（對話框），中間牠幫你抽一支，右邊是牠最近喝的那支
+    about = load_about()
+    me_title = about.get("首頁標題", "").strip() or "我是酒酒"
+    me_lead = about.get("首頁副標", "").strip()
+    me_sign = about.get("署名", "").strip()
+    me_art = jiujiu_html(base) if (STATIC / "jiujiu.webp").exists() else ""
+    latest_when = ""
+    if lead:
+        lt0 = next((t for t in lead["tastings"] if t.get("ym")), None)
+        if lt0:
+            wh = re.sub(r"\s*[（(].*?[)）]\s*", "", lt0.get("place") or lt0.get("shop") or "")
+            latest_when = fmt_date(lt0["ym"]) + (f"　{wh}" if wh else "")
+    host_html = f'''<section class="host" aria-labelledby="me-h">
+  <div class="host-in">
+    <div class="host-cat">{me_art}</div>
+    <div class="bub is-me">
+      <h2 id="me-h"><span class="me-name">{esc(me_title)}{f'<span class="me-seal">{seal(me_sign, "is-shu", tilt=-6)}</span>' if me_sign else ""}</span></h2>
+      {f'<p class="bub-lead">{esc(me_lead)}</p>' if me_lead else ""}
+      {md_html(about.get("首頁簡介", ""))}
+      {contact_links("contact-links is-me")}
+    </div>
+    <div class="host-col is-lucky">
+      <div class="bub"><p class="bub-t">不知道喝什麼？<span class="nw">我幫你抽一支。</span></p><p class="bub-s">從 {len(items)} 支酒裡隨機翻出一支。</p></div>
+      <a class="deck" href="{base}sake/" data-lucky aria-label="抽一支：隨機翻出一支酒"><i></i><i></i><i></i></a>
+      <a class="btn-lucky" href="{base}sake/" data-lucky>{icon("dice")}抽一支</a>
+    </div>
+    <div class="host-col is-latest">
+      <div class="bub"><p class="bub-t"><span class="one">我最近喝了這支。</span><span class="many">我最近喝了這幾支。</span></p>{f'<p class="bub-s">最新的一支：{esc(latest_when)}</p>' if latest_when else ""}</div>
+      <div class="host-card">{latest_cards}</div>
+    </div>
+  </div>
+</section>'''
     flavored = [i for i in order if i["aroma"]]
     scent_html = ""
     if len(flavored) >= 10:
@@ -1226,9 +1381,11 @@ def build_home(items, order, prefs, meta):
     brews = Counter(i.get("brewery") for i in items if i.get("brewery"))
 
     def idx(counter, key, limit):
+        top = counter.most_common(limit)
+        mx = max((v for _, v in top), default=1)
         rows = "".join(
-            f'<li><a href="{base}sake/?{key}={esc(k)}"><span>{esc(k)}</span><i></i><b>{v}</b></a></li>'
-            for k, v in counter.most_common(limit)
+            f'<li><a href="{base}sake/?{key}={esc(k)}" style="--w:{v / mx:.3f}"><span>{esc(k)}</span><i></i><b>{v}</b></a></li>'
+            for k, v in top
         )
         return rows
 
@@ -1242,30 +1399,37 @@ def build_home(items, order, prefs, meta):
         mrows.append(f'<tr><th scope="row">{esc(label)}</th>{cell(a)}{cell(b)}</tr>')
 
     body = f'''
-<section class="spread" aria-labelledby="leaf-title-all">
+<section class="spread hero" aria-labelledby="hero-h">
+  <div class="hero-copy">
+    <h1 class="hero-title" id="hero-h"><span>喝遍</span><span>全日本<i class="hero-dot" aria-hidden="true"></i><span class="sr">。</span></span></h1>
+    <p class="hero-lead">一本私人的清酒圖鑑。每喝到一個新的縣，就在這裡多蓋一枚印——目前收錄 {len(items)} 款、{nbrew} 間酒造。</p>
+    <div class="stamps" data-stamps>
+      <p class="stamps-count"><b>{rec_prefs}</b><span>/ 47</span><em>已蓋印的都道府縣</em></p>
+      <ol class="stamps-sheet" aria-label="47 個都道府縣的集印表">{stamps}</ol>
+    </div>
+    <p class="hero-cta"><a class="btn" href="{base}sake/">瀏覽全部 {len(items)} 款{icon("arrow")}</a><a class="btn is-ghost" href="{base}guide/">清酒入門</a></p>
+  </div>
   <div class="spread-map" data-atlas>
     {map_svg(prefs, base, intro=True)}
     <div class="map-tip" aria-hidden="true"><b></b><span></span></div>
-    <ul class="areas" aria-label="依區域瀏覽">
-      {"".join(f'<li><a href="{base}sake/?area={esc(a["key"])}" data-area="{esc(a["key"])}" style="--c:{a["color"]}"><span>{esc(a["key"])}</span><b>{sum(len(prefs[m]["items"]) for m in a["members"] if m in prefs)}</b></a></li>' for a in AREAS)}
-    </ul>
+    <ul class="areas" aria-label="各區域的收集進度">{area_prog}</ul>
+    <p class="map-hint"><span class="is-mouse">滑過地圖或朱印上的縣，看那裡喝過什麼。</span><span class="is-touch">點地圖上的縣，看那裡喝過什麼。</span></p>
   </div>
-  <div class="spread-gutter" aria-hidden="true"></div>
-  <article class="leaf" id="leaf">
+  <article class="leaf is-all" id="leaf">
     <div class="leaf-bg" aria-hidden="true"><i></i></div>
-    <div class="leaf-body">{leaf_html(data["_all"], base, True).replace('class="leaf-title"', 'class="leaf-title" id="leaf-title-all"', 1)}</div>
+    <div class="leaf-body">{leaf_html(data["_all"], base, True)}</div>
   </article>
   <script type="application/json" id="atlas-data">{json.dumps(data, ensure_ascii=False)}</script>
 </section>
 
-{me_section(load_about(), base)}
+{host_html}
 
 <section class="fold" aria-labelledby="fold-h">
-  <div class="sec-head">
-    <h2 id="fold-h">最近喝過的</h2>
-    <p>依品飲日期排列，從最新的一頁開始翻。</p>
+  <div class="sec-head has-link">
+    <h2 id="fold-h">更早喝的</h2>
+    <a class="sec-link" href="{base}sake/?sort=latest">看全部 {len(items)} 款{icon("arrow")}</a>
   </div>
-  <ol class="fold-track" tabindex="0" aria-label="最近的品飲紀錄，可左右捲動">{fold}</ol>
+  <ol class="fold-track" tabindex="0" aria-label="更早的品飲紀錄，可左右捲動">{fold}</ol>
 </section>
 
 {scent_html}
@@ -1436,50 +1600,56 @@ def score_html(label, v):
             f'<b>{v:g}</b><small>/ 5</small></div>')
 
 
-def tasting_html(t, base):
+def tasting_html(t, base, shown_photos=()):
+    """一次品飲＝一張票根（日期章｜地點與喝法｜價錢）＋酒酒的對話框（心得）。
+    shown_photos：已經放在大圖裡的照片，這裡不再重複。"""
     shown = any(t.get(k) for k in ("ym", "place", "method", "notes", "shop")) or t.get("like") is not None
     if not shown:
         return ""
-    bits = []
-    if t.get("method"):
-        bits.append(f'<span class="tag">{esc(t["method"])}</span>')
-    if t.get("acquisition"):
-        bits.append(f'<span class="tag is-soft">{esc(t["acquisition"])}</span>')
+    if t.get("ym"):
+        date = f'<div class="tk-date"><b>{t["ym"][0]}</b><span>{t["ym"][1]} 月{(" " + str(t["day"]) + " 日") if t.get("day") else ""}</span></div>'
+    else:
+        date = '<div class="tk-date is-none"><span>日期<br>未記錄</span></div>'
     where = t.get("place") or t.get("shop") or ""
     vol = fmt_ml(t.get("cupMl"))
     vol = f"單杯 {vol}" if vol else (f"瓶裝 {fmt_ml(t.get('bottleMl'))}" if t.get("bottleMl") else "")
-    lines = []
-    if where:
-        lines.append(f'<p class="t-where">{esc(where)}</p>')
-    if t.get("shop") and t.get("shop") != where:
-        lines.append(f'<p class="t-sub">購入：{esc(t["shop"])}</p>')
-    sub = [x for x in [vol,
-                       f"酒造年度 {esc(t['by'])}" if t.get("by") else "",
-                       f"出荷 {esc(t['shipped'])}" if t.get("shipped") else "",
-                       f"開瓶 {esc(t['opened'])}" if t.get("opened") else ""] if x]
-    if sub:
-        lines.append(f'<p class="t-sub">{"　".join(sub)}</p>')
-    lines.append(price_html(t))
+    how = [x for x in [t.get("method"), t.get("acquisition"), vol] if x]
+    extra = [x for x in [f"購入：{t['shop']}" if t.get("shop") and t.get("shop") != where else "",
+                         f"酒造年度 {t['by']}" if t.get("by") else "", f"出荷 {t['shipped']}" if t.get("shipped") else "",
+                         f"開瓶 {t['opened']}" if t.get("opened") else ""] if x]
+    scores = ""
+    if t.get("like") is not None:
+        scores += f'<span>喜歡<b>{float(t["like"]):g}</b>{meter(t["like"], "喜歡程度")}</span>'
+    if t.get("again") is not None:
+        scores += f'<span>再喝<b>{float(t["again"]):g}</b>{meter(t["again"], "再喝意願")}</span>'
+    main = (f'<div class="tk-main">'
+            + (f'<p class="tk-where">{esc(where)}</p>' if where else "")
+            + (f'<p class="tk-how">{"".join(f"<span>{esc(x)}</span>" for x in how)}</p>' if how else "")
+            + (f'<p class="tk-scores">{scores}</p>' if scores else "")
+            + (f'<p class="tk-extra">{esc("　".join(extra))}</p>' if extra else "") + '</div>')
+    price = price_html(t)
+    price_blk = ""
+    if price:
+        m = re.match(r'<p class="t-price"><span>(.*?)</span><b>(.*?)</b>(.*)</p>$', price, re.S)
+        if m:
+            price_blk = f'<div class="tk-price"><small>{m.group(1)}</small><b>{m.group(2)}</b><span>{m.group(3)}</span></div>'
+    says = []
     if t.get("notes"):
-        lines.append(f'<p class="t-note">{flavor_mark(t["notes"])}</p>')
+        says.append(f'<p>{flavor_mark(t["notes"])}</p>')
     if t.get("afterOpen"):
-        lines.append(f'<p class="t-after"><span>開瓶後</span>{flavor_mark(t["afterOpen"])}</p>')
-    scores = score_html("喜歡程度", t.get("like")) + score_html("再喝意願", t.get("again"))
-    if scores:
-        help_html = score_help_html()
-        if help_html:
-            lines.append(f'<div class="scores">{scores}<button type="button" class="score-help" aria-expanded="false" data-score-help>評分標準</button>'
-                         f'<div class="score-pop" hidden>{help_html}</div></div>')
-        else:
-            lines.append(f'<div class="scores">{scores}</div>')
+        says.append(f'<p class="say-after"><span>開瓶後</span>{flavor_mark(t["afterOpen"])}</p>')
+    say = ""
+    if says:
+        say = (f'<div class="say"><span class="say-cat" aria-hidden="true"></span>'
+               f'<div class="say-b"><span class="say-who">酒酒說</span>{"".join(says)}</div></div>')
     ph = []
     for f in t.get("photos") or []:
+        if f in shown_photos:
+            continue
         src = f if re.match(r"^https?://", f) else f"{base}assets/images/{f}"
-        ph.append(f'<img src="{esc(src)}" alt="這次品飲的照片" loading="lazy" decoding="async">')
-    if ph:
-        lines.append(f'<div class="t-photos">{"".join(ph)}</div>')
-    date = fmt_day(t) or "日期未記錄"
-    return f'<li class="t"><p class="t-date">{esc(date)}</p><div class="t-body"><p class="t-tags">{"".join(bits)}</p>{"".join(lines)}</div></li>'
+        ph.append(f'<img src="{esc(src)}" alt="這次品飲的另一張照片" loading="lazy" decoding="async">')
+    photos = f'<div class="t-photos">{"".join(ph)}</div>' if ph else ""
+    return f'<li class="t"><div class="tk">{date}{main}{price_blk}</div>{say}{photos}</li>'
 
 
 # ───────────────────────── 斟一杯 ─────────────────────────
@@ -1490,35 +1660,50 @@ _FIZZ = re.compile(r"スパークリング|[Ss]parkling|發泡|発泡|活性|ガ
 
 
 def spec_html(it, base):
-    cells = []
-    if it.get("sakeType"):
-        cells.append(f'<div><dt>酒種</dt><dd><a href="{base}sake/?type={esc(it["sakeType"])}">{esc(it["sakeType"])}</a></dd></div>')
+    """酒款卡上的規格：一格一格的小方塊。精米步合畫成圓環，產地是一張迷你日本地圖。"""
+    tiles = []
+    if it["polish"]:
+        at_most = "以下" in it["polishLabel"]
+        r, c = 26, 2 * 3.14159265 * 26
+        tiles.append(
+            f'<div class="tile is-ring"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-t" cx="32" cy="32" r="{r}"/>'
+            f'<circle class="ring-v" cx="32" cy="32" r="{r}" stroke-dasharray="{c * it["polish"] / 100:.1f} {c:.1f}" transform="rotate(-90 32 32)"/></svg>'
+            f'<div><p class="tile-l">精米步合</p><p class="tile-v">{it["polish"]:g}<small>%{" 以下" if at_most else ""}</small></p>'
+            f'<p class="tile-s">磨掉{"至少 " if at_most else " "}{100 - it["polish"]:g}%</p></div></div>')
+    elif it.get("polishLabel"):
+        tiles.append(f'<div class="tile"><div><p class="tile-l">精米步合</p><p class="tile-v is-text">{esc(it["polishLabel"])}</p></div></div>')
     if it["riceList"]:
         rice = "、".join(f'<a href="{base}sake/?rice={esc(r)}">{esc(r)}</a>' for r in it["riceList"])
-        cells.append(f"<div><dt>酒米</dt><dd>{rice}</dd></div>")
-    if it["polish"]:
-        frac = it["polish"] / 100
-        rx, ry = grain_geom(frac)
-        at_most = "以下" in it["polishLabel"]
-        cells.append(
-            f'<div class="spec-pol" data-grain data-p="{frac:.4f}"><dt>精米步合</dt><dd>'
-            f'<svg class="spec-grain" viewBox="0 0 120 150" aria-hidden="true">{GRAIN_DEFS}'
-            f'<ellipse class="grain-whole" cx="60" cy="75" rx="44" ry="62"/>'
-            f'<ellipse class="grain-left" cx="60" cy="75" rx="{rx:.2f}" ry="{ry:.2f}" fill="url(#rg)"/></svg>'
-            f'<span><b data-grain-num>{it["polish"]:g}</b>%{" 以下" if at_most else ""}'
-            f'<small>磨掉{"至少 " if at_most else " "}{100 - it["polish"]:g}%</small></span></dd></div>')
-    elif it.get("polishLabel"):
-        cells.append(f'<div><dt>精米步合</dt><dd>{esc(it["polishLabel"])}</dd></div>')
+        tiles.append(f'<div class="tile"><div><p class="tile-l">酒米</p><p class="tile-v is-text">{rice}</p></div></div>')
+    if it.get("brewery"):
+        tiles.append(f'<div class="tile"><div><p class="tile-l">酒造</p><p class="tile-v is-text"><a href="{base}sake/?q={esc(it["brewery"])}">{esc(it["brewery"])}</a></p></div></div>')
+    p = it.get("pref")
+    if p:
+        tiles.append(f'<a class="tile is-map" href="{base}pref/{p["slug"]}/">{mini_map(p, base)}<div><p class="tile-l">產地</p><p class="tile-v is-text">{esc(p["name"])}</p>'
+                     f'<p class="tile-s">{esc(p["area"]["key"])}</p></div></a>')
     made = re.sub(r"\s*月\s*$", "", it.get("made") or "")
-    if it.get("by"):
-        cells.append(f'<div><dt>酒造年度</dt><dd>{esc(it["by"])}</dd></div>')
-    if made:
-        cells.append(f'<div><dt>製造年月</dt><dd>{esc(made)}</dd></div>')
-    out = f'<dl class="spec">{"".join(cells)}</dl>' if cells else ""
+    batch = [x for x in [(f'酒造年度 {it["by"]}' if it.get("by") else ""), (f"{made} 製造" if made else "")] if x]
+    if batch:
+        tiles.append(f'<div class="tile"><div><p class="tile-l">批次</p><p class="tile-v is-text">{esc("　".join(batch))}</p></div></div>')
+    out = f'<div class="tiles">{"".join(tiles)}</div>' if tiles else ""
     if it.get("remark"):
         out += f'<p class="t-sub spec-remark">{esc(it["remark"])}</p>'
     return out
 
+
+
+AI = "#1d3b8b"   # 染付的靛藍（地圖、量表、選取狀態）
+
+
+def meter(v, label=""):
+    """五格量表：v 是 0–5 的分數，半分會填一半。"""
+    v = float(v)
+    dots = "".join(f'<i style="--f:{max(0.0, min(1.0, v - k)) * 100:.0f}%"></i>' for k in range(5))
+    return f'<span class="meter" role="img" aria-label="{esc(label)} {v:g} / 5">{dots}</span>'
+
+
+def score_cell(label, v):
+    return (f'<div class="sc"><dt>{label}</dt><dd><b>{float(v):g}</b>{meter(v, label)}</dd></div>')
 
 
 def dendo_of(it):
@@ -1527,7 +1712,7 @@ def dendo_of(it):
     if lk is None or float(lk) < DENDO:
         return ""
     return (f'<span class="c-dendo" role="img" aria-label="殿堂・喜歡程度 {float(lk):g}" title="殿堂・喜歡程度 {float(lk):g} / 5">'
-            f'{seal("殿堂", tilt=-5)}</span>')
+            f'{seal("殿堂", "is-shu", tilt=-5)}</span>')
 
 
 def taste_section(it, items, base):
@@ -1717,6 +1902,29 @@ def taste_section(it, items, base):
     </section>'''
 
 
+def flavor_block(it, items, base):
+    """酒款卡上的「風味」：香氣與口感的詞，一排小標籤；點一個詞才出現它的說明。"""
+    aroma, palate = it["aroma"], it["palate"]
+    if not (aroma or palate):
+        return ""
+    chip = lambda w: f'<button type="button" class="fl-chip" data-fl="{esc(w)}">{esc(w)}</button>'
+    rows = ""
+    if aroma:
+        rows += f'<div><dt>香氣</dt><dd>{"".join(chip(w) for w in aroma)}</dd></div>'
+    if palate:
+        rows += f'<div><dt>口感</dt><dd>{"".join(chip(w) for w in palate)}</dd></div>'
+    same = {w: [{"id": x["id"], "t": x["brand"] + ("　" + x["name"] if x["name"] != x["brand"] else "")}
+                for x in items if x["id"] != it["id"] and w in (x["aroma"] + x["palate"])][:6] for w in aroma + palate}
+    info = {**{k: {kk: vv for kk, vv in v.items() if kk != "pats"} for k, v in FL_INFO.items()},
+            **{w: {"kind": "aroma" if w in aroma else "palate", "fam": "其他", "desc": "這支酒紀錄裡的描述。"}
+               for w in aroma + palate if w not in FL_INFO}}
+    data_json = f'<script type="application/json" class="fl-data">{json.dumps({"aroma": aroma, "palate": palate, "info": info, "same": same, "base": base}, ensure_ascii=False)}</script>'
+    say = '<div class="fl-say" aria-live="polite"><p class="fl-say-t" data-say-t></p><p class="fl-say-d" data-say-d></p><p class="fl-say-more" data-say-more></p></div>'
+    return f'''<section class="zk-sec is-flavor" data-flavor aria-label="風味">
+      <div class="fl-words"><dl class="taste-rows">{rows}</dl>{say}</div>{data_json}
+    </section>'''
+
+
 def flavor_html(it):
     """選填欄位：sweetness（1-5）、body（1-5）、servingTemps、pairing。"""
     sweet, body = it.get("sweetness"), it.get("body")
@@ -1809,11 +2017,12 @@ def build_sake(it, items, order):
     {f'<p class="t-sub">{esc(it["remark"])}</p>' if it.get("remark") else ""}'''
 
     tastings = it["tastings"]
-    rec = [(t, tasting_html(t, base)) for t in tastings]
+    in_cover = {f for _, f in slides} | ({it["photo"]} if it["photo"] else set())   # 已經在大圖裡的照片
+    rec = [(t, tasting_html(t, base, in_cover)) for t in tastings]
     rec = [(t, h) for t, h in rec if h]
     t_sec = ""
     if len(rec) == 1:
-        t_sec = f'''<section class="sk-sec" aria-labelledby="t-h"><h2 id="t-h">品飲紀錄</h2><ol class="ts">{rec[0][1]}</ol></section>'''
+        t_sec = f'''<section class="zk-sec" aria-labelledby="t-h"><h2 class="zk-h" id="t-h">品飲紀錄</h2><ol class="ts">{rec[0][1]}</ol></section>'''
     elif rec:
         # 喝過好幾次：同一頁切換，一次只看一筆（沒有 JavaScript 時全部列出）
         btns, panes = [], []
@@ -1826,10 +2035,10 @@ def build_sake(it, items, order):
             btns.append(f'<button type="button" role="tab" id="tt-{tid}" aria-controls="tp-{tid}" aria-selected="{"true" if on else "false"}" '
                         f'tabindex="{0 if on else -1}" data-tid="{tid}">{lab}</button>')
             panes.append(h.replace('<li class="t">', f'<li class="t{" is-on" if on else ""}" role="tabpanel" id="tp-{tid}" aria-labelledby="tt-{tid}" data-tid="{tid}">', 1))
-        t_sec = (f'<section class="sk-sec" aria-labelledby="t-h" data-records><h2 id="t-h">品飲紀錄<small>喝過 {len(rec)} 次</small></h2>'
+        t_sec = (f'<section class="zk-sec" aria-labelledby="t-h" data-records><h2 class="zk-h is-inline" id="t-h">品飲紀錄<small>{len(rec)} 次</small></h2><div>'
                  f'<div class="ts-tabs" role="tablist" aria-label="選一次品飲">{"".join(btns)}</div>'
                  f'<ol class="ts is-tabbed" tabindex="-1">{"".join(panes)}</ol>'
-                 f'<div class="ts-dots" aria-hidden="true">{"".join(f"<i{chr(32)}class=\"is-on\"></i>" if k == 0 else "<i></i>" for k in range(len(rec)))}</div></section>')
+                 f'<div class="ts-dots" aria-hidden="true">{"".join(f"<i{chr(32)}class=\"is-on\"></i>" if k == 0 else "<i></i>" for k in range(len(rec)))}</div></div></section>')
 
     srcs = it.get("sources") or []
     src_html = ""
@@ -1859,25 +2068,46 @@ def build_sake(it, items, order):
              f'<span aria-current="page">{esc(it["brand"])}</span></nav>'
 
     title_name = it["name"] if it["name"] and it["name"] != it["brand"] else ""
+    # 標題區右側：這支酒的分數（多次品飲取最高），用細體大數字
+    likes = [t["like"] for t in it["tastings"] if t.get("like") is not None]
+    agains = [t["again"] for t in it["tastings"] if t.get("again") is not None]
+    sc = []
+    if likes:
+        sc.append(score_cell("喜歡程度", max(likes)))
+    if agains:
+        sc.append(score_cell("再喝意願", max(agains)))
+    n_t = len([t for t in it["tastings"] if t.get("ym") or t.get("notes") or t.get("like") is not None])
+    if n_t > 1:
+        sc.append(f'<div class="sc is-n"><dt>喝過</dt><dd><b>{n_t}</b><small>次</small></dd></div>')
+    hero_scores = f'<dl class="sk-scores">{"".join(sc)}</dl>' if sc else ""
+    card_no = re.sub(r"^\D+0*", "", it["id"]) or it["id"]
+    card_no = f"{int(card_no):03d}" if card_no.isdigit() else card_no
+    pref_link = (f'<a class="zk-pref" href="{base}pref/{p["slug"]}/"><i></i>{esc(p["name"])}</a>' if p
+                 else (f'<span class="zk-pref"><i></i>{esc(it["prefName"])}</span>' if it["prefName"] else ""))
+    spec = spec_html(it, base)
+    spec_blk = f'<section class="zk-sec" aria-label="規格">{spec}</section>' if spec else ""
+    note_blk = f'<section class="zk-sec" aria-label="心得">{note_html}</section>' if note_html else ""
+    type_badge = (f'<a class="zk-type" href="{base}sake/?type={esc(it["sakeType"])}">{esc(it["sakeType"])}</a>' if it.get("sakeType") else "")
     body = f'''
-{backbar(f"{base}sake/", "全部酒款")}
-<article class="sk">
-  <div class="sk-left">{cover}</div>
-  <div class="sk-right">
-    {crumbs}
-    <header class="sk-head">
-      <h1><span class="sk-brand">{esc(it["brand"])}{dendo_of(it)}</span>{f'<span class="sk-name">{esc(title_name)}</span>' if title_name else ""}</h1>
-      <p class="sk-by">{esc(it.get("brewery") or "")}{"，" if it.get("brewery") and it["prefName"] else ""}{esc(it["prefName"])}</p>
-    </header>
-    {note_html}
-    {spec_html(it, base)}
-    {taste_section(it, items, base)}
+<article class="sk zk" style="--ac:{p["area"]["color"] if p else "#8792a8"}">
+  <div class="zk-photo"><a class="back zk-back" href="{base}sake/" data-back>{icon("prev")}<span>返回<b data-back-label>全部酒款</b></span></a>{cover}</div>
+  <header class="zk-head">
+    <span class="zk-ghost" aria-hidden="true">{esc(card_no)}</span>
+    <p class="zk-meta"><span class="zk-no">No.{esc(card_no)}</span>{pref_link}{type_badge}</p>
+    <h1><span class="sk-brand">{esc(it["brand"])}{dendo_of(it)}</span>{f'<span class="sk-name">{esc(title_name)}</span>' if title_name else ""}</h1>
+    {hero_scores}
+  </header>
+  <div class="zk-rest">
+    {spec_blk}
+    {note_blk}
+    {flavor_block(it, items, base)}
     {t_sec}
     {flavor_html(it)}
   </div>
 </article>
 <div class="rels">{rel_html}</div>
 <nav class="pns" aria-label="上一款與下一款">{pn(prev_it, "is-prev", "上一款")}{pn(next_it, "is-next", "下一款")}</nav>
+<div class="more"><p>還想再看？</p><a class="btn-lucky" href="{base}sake/" data-lucky>{icon("dice")}再抽一支</a><a class="btn is-ghost" href="{base}">回到地圖</a></div>
 '''
     desc_bits = [it["brand"], title_name, it.get("brewery"), it["prefName"], it.get("sakeType"), " / ".join(it["riceList"])]
     desc = "，".join(b for b in desc_bits if b)
@@ -2092,7 +2322,7 @@ def build_about(items, prefs, meta):
     <p>目前收錄 {len(items)} 款、{nbrew} 間酒造，橫跨 {sum(1 for p in prefs.values() if p["items"])} 個都道府縣。每一筆會記下品飲日期、是單杯還是整瓶，以及當下的心得與分數；規格則盡量對照酒造或進口商公開的資料。</p>
   </section>
   {f'<section class="g-sec" id="contact"><h2>聯絡</h2>{contact}</section>' if contact else ""}
-  <p class="t-sub">資料更新：{esc(meta.get("updated", ""))}</p>
+  <p class="t-sub">資料更新：{esc(meta.get("updated", ""))}　字體：宙黑體 Zev Hei TC（SIL OFL 1.1）</p>
 </article>
 '''
     return page(title="關於這本圖鑑", desc="記錄者的介紹、評分標準，以及 SAKE ATLAS 如何記錄每一款清酒。", depth=1, body=body,
@@ -2195,13 +2425,51 @@ def data_uri(path, mime):
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+def site_js():
+    """site.js 加上酒款編號清單（「抽一支」隨機挑一支用）。"""
+    return f'window.SA_IDS={json.dumps(STATE.get("ids", []))};\n' + (STATIC / "site.js").read_text("utf-8")
+
+
+def preview_font_css(text):
+    """單檔預覽用的字體：把宙黑體子集化成只含網站用到的字，直接內嵌。
+    需要 fonts-src/ZevHeiTC-N-VF.ttf 與 fonttools、brotli；沒有的話改連到 jsDelivr 上的同一份字體。"""
+    cdn = (f'<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/{FONT_PKG}@{FONT_VER}/css/{FONT_FACE}.css">')
+    src = ROOT / "fonts-src" / "ZevHeiTC-N-VF.ttf"
+    if not src.exists():
+        return cdn
+    try:
+        import hashlib, base64
+        from fontTools import subset
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib import instancer
+        import brotli  # noqa: F401
+    except ImportError:
+        return cdn
+    chars = "".join(sorted({c for c in text if ord(c) >= 32}))
+    key = hashlib.sha1((FONT_VER + chars).encode("utf-8")).hexdigest()[:16]
+    out = ROOT / ".cache" / f"preview-font-{key}.woff2"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        f = TTFont(src)
+        opts = subset.Options()
+        opts.notdef_outline = True
+        sub = subset.Subsetter(opts)
+        sub.populate(text=chars)
+        sub.subset(f)
+        f = instancer.instantiateVariableFont(f, {"IDSP": 0})     # 保留字重與字寬兩個軸
+        f.flavor = "woff2"
+        f.save(out)
+    b64 = base64.b64encode(out.read_bytes()).decode()
+    return ("<style>@font-face{font-family:'ZevHeiTC-N Web';font-style:normal;font-weight:200 900;font-stretch:75% 125%;"
+            f"font-display:swap;src:url(data:font/woff2;base64,{b64}) format('woff2')}}</style>")
+
+
 def build_preview(out_path):
     css = (STATIC / "site.css").read_text("utf-8")
     css = css.replace('url("map-backdrop.webp")', f'url("{data_uri(STATIC / "map-backdrop.webp", "image/webp")}")')
     css = css.replace('url("seal-grain.png")', f'url("{data_uri(STATIC / "seal-grain.png", "image/png")}")')
-    for name, mime in (("hosho-light.webp", "image/webp"), ("hosho-dark.webp", "image/webp"), ("kinpaku.webp", "image/webp"), ("label-edge.png", "image/png")):
-        css = css.replace(f'url("{name}")', f'url("{data_uri(STATIC / name, mime)}")')
-    js = (STATIC / "site.js").read_text("utf-8")
+    css = css.replace('url("jiujiu.webp")', f'url("{data_uri(STATIC / "jiujiu.webp", "image/webp")}")')
+    js = site_js()
     imgs = {}
     try:
         from PIL import Image as _Im
@@ -2236,6 +2504,7 @@ def build_preview(out_path):
             h = re.sub(r'[^"\'()\s]*assets/(jiujiu[\w-]*\.(?:webp|png))', lambda m: art_uri.get(m.group(1), m.group(0)), h)
         h = re.sub(r'src="[^"]*assets/(images|scenes)/([\w-]+?)(?:-640)?\.webp"', r'data-k="\1/\2"', h)
         h = re.sub(r' srcset="[^"]*"', "", h)
+        h = re.sub(r'href="[^"]*assets/japan\.svg#', 'href="#', h)
         return re.sub(r' sizes="[^"]*"', "", h)
 
     pages = {k: dict(v, b=strip_imgs(v["b"])) for k, v in PAGES.items()}
@@ -2251,13 +2520,14 @@ def build_preview(out_path):
 <title>{SITE["name"]}｜{SITE["tagline"]}（預覽）</title>
 <meta name="color-scheme" content="light only">
 <link rel="icon" href="{esc(favicon)}">
-{FONTS}
+{{PREVIEW_FONT}}
 <style>{css}</style>
 </head>
 <body>
 {header_html("/", "")}
 <main id="main"></main>
 {footer_html("/")}
+<div hidden>{STATE.get("sprite", "")}</div>
 <script type="text/plain" id="sa-pages-gz">{pages_gz}</script>
 <script type="application/json" id="sa-img">{{IMG_JSON}}</script>
 <script>
@@ -2294,10 +2564,11 @@ window.SA_NAV = {{
 </body>
 </html>
 '''
+    font_css = preview_font_css(json.dumps(pages, ensure_ascii=False) + css + "SAKE ATLAS 清酒產地圖鑑 0123456789")
     # 照片尺寸：從大到小試，找出檔案能留在 15 MB 以內的最大尺寸
     for width, quality in ((640, 76), (600, 74), (560, 74), (520, 72), (480, 70), (420, 66), (360, 62)):
         all_imgs = dict(imgs, **encode_photos(width, quality))
-        page = html_out.replace("{IMG_JSON}", json.dumps(all_imgs), 1)
+        page = html_out.replace("{IMG_JSON}", json.dumps(all_imgs), 1).replace("{PREVIEW_FONT}", font_css, 1)
         if len(page.encode("utf-8")) <= 15_000_000:
             break
     out_path.write_text(page, "utf-8")
@@ -2522,6 +2793,8 @@ def make_images(dist_img):
 
 def main():
     items, order, prefs, meta, geo = load()
+    STATE["newest"] = max((i["latest"] for i in items if i["latest"]), default=None)
+    STATE["ids"] = [i["id"] for i in items]
     process_photos(items)
     attach_tasting_photos(items)
     if os.environ.get("SA_CONSUME_PHOTOS"):
@@ -2533,11 +2806,15 @@ def main():
     for f in STATIC.glob("*"):
         if f.is_file():
             shutil.copy2(f, assets / f.name)
+    (assets / "site.js").write_text(site_js(), "utf-8")
+    STATE["sprite"] = japan_sprite(prefs)
+    (assets / "japan.svg").write_text(STATE["sprite"], "utf-8")
     for f in (STATIC / "images").glob("*"):
         shutil.copy2(f, assets / "images" / f.name)
     if (STATIC / "scenes").exists():
         shutil.copytree(STATIC / "scenes", assets / "scenes")
     make_images(assets / "images")
+    ensure_fonts(assets)
 
     write(DIST / "index.html", build_home(items, order, prefs, meta))
     write(DIST / "sake" / "index.html", build_explore(items, order, prefs))
@@ -2557,8 +2834,10 @@ def main():
         write(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {abs_url('sitemap.xml')}\n")
     else:
         write(DIST / "robots.txt", "User-agent: *\nAllow: /\n")
-    size = build_preview(ROOT / "preview.html")
-    print(f"單檔預覽：preview.html（{size / 1e6:.1f} MB，可直接用瀏覽器開啟）")
+    # 單檔預覽要把全部照片重新壓一次，比較花時間；GitHub 上用不到，可以用 SA_NO_PREVIEW=1 跳過
+    if not os.environ.get("SA_NO_PREVIEW"):
+        size = build_preview(ROOT / "preview.html")
+        print(f"單檔預覽：preview.html（{size / 1e6:.1f} MB，可直接用瀏覽器開啟）")
     n_pages = len(list(DIST.rglob("*.html")))
     print(f"完成：{len(items)} 款酒、{sum(1 for p in prefs.values() if p['items'])} 個縣，共 {n_pages} 個頁面，輸出到 {DIST}")
 
