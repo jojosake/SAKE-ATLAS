@@ -1016,7 +1016,8 @@ def footer_html(base):
     <p class="foot-links"><a href="{base}sake/">全部酒款</a><a href="{base}guide/">清酒入門</a><a href="{base}about/">關於這本圖鑑</a></p>
   </div>
   {contact_links("contact-links is-foot")}
-</footer>'''
+</footer>
+<a class="fab-lucky" href="{base}sake/" data-lucky aria-label="抽一支：隨機翻出一支酒">{icon("dice")}<span>抽一支</span></a>'''
 
 
 def page(*, title, desc, depth, body, path, nav="", og_image="", body_class="", base=None):
@@ -1043,7 +1044,9 @@ def page(*, title, desc, depth, body, path, nav="", og_image="", body_class="", 
 <meta property="og:locale" content="zh_TW">{head_extra}
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#f3f4f1">
-<link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{base}assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="{base}assets/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="{base}assets/apple-touch-icon.png">
 {fonts_head(base)}
 <link rel="stylesheet" href="{base}assets/site.css">
 <script>addEventListener("pagereveal",function(e){{if(!e.viewTransition||!window.navigation||!navigation.activation||!navigation.activation.from)return;var m=(navigation.activation.from.url||"").match(/\\/sake\\/(S\\d{{4}})\\//);if(!m||/\\/sake\\/S\\d{{4}}\\//.test(location.pathname))return;var go=function(){{var c=document.querySelector('a.card[href*="'+m[1]+'/"] .c-cover');if(c){{c.style.viewTransitionName="bottle";e.viewTransition.finished.finally(function(){{c.style.viewTransitionName=""}})}}}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go,{{once:true}});else go()}});</script>
@@ -2486,7 +2489,7 @@ def build_preview(out_path):
     css = (STATIC / "site.css").read_text("utf-8")
     css = css.replace('url("map-backdrop.webp")', f'url("{data_uri(STATIC / "map-backdrop.webp", "image/webp")}")')
     css = css.replace('url("seal-grain.png")', f'url("{data_uri(STATIC / "seal-grain.png", "image/png")}")')
-    css = css.replace('url("jiujiu.webp")', f'url("{data_uri(STATIC / "jiujiu.webp", "image/webp")}")')
+    css = css.replace('url("jiujiu-face.webp")', f'url("{data_uri(STATIC / "jiujiu-face.webp", "image/webp")}")')
     js = site_js()
     imgs = {}
     try:
@@ -2529,7 +2532,7 @@ def build_preview(out_path):
     # 頁面內容用 gzip 壓縮（約小 6 倍），瀏覽器打開時再解壓，省下的空間給照片
     import gzip as _gz
     pages_gz = _b64.b64encode(_gz.compress(json.dumps(pages, ensure_ascii=False).encode("utf-8"), 9)).decode()
-    favicon = "data:image/svg+xml," + (STATIC / "favicon.svg").read_text("utf-8").replace("#", "%23").replace("\n", "")
+    favicon = data_uri(STATIC / "favicon-64.png", "image/png")
     html_out = f'''<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
