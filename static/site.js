@@ -246,6 +246,7 @@
       if (key === current) return;
       current = key;
       (leaf.querySelector(".leaf-body") || leaf).innerHTML = tpl(data[key || "_all"], !key);
+      leaf.classList.toggle("is-all", !key);      /* 首頁：沒有選縣時卡片收起來，選了才浮出 */
       leaf.classList.remove("is-stamping");
       if (!reduce.matches) {
         void leaf.offsetWidth;
@@ -258,14 +259,23 @@
     if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 2500 });
     else setTimeout(warm, 1200);
 
+    const stamps = $$(".stamp.is-on[data-pref]");
     const map = enhanceMap(atlas, {
       onFocus: (key, pointer) => {
         show(key);
+        stamps.forEach((s) => s.classList.toggle("is-hot", !!key && s.dataset.pref === key));
         if (pointer !== "mouse") {
           const r = leaf.getBoundingClientRect();
           if (r.top > innerHeight - 120) leaf.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
         }
       },
+    });
+    /* 集印表：滑過朱印，地圖上那個縣跟著亮起來 */
+    stamps.forEach((st) => {
+      const pf = $(`.pf.is-rec[data-pref="${st.dataset.pref}"]`, atlas);
+      if (!pf) return;
+      st.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pf.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" })); });
+      st.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pf.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" })); });
     });
     leaf.addEventListener("click", (e) => {
       if (e.target.closest("[data-reset]")) {
@@ -700,6 +710,53 @@
       io.observe(grain);
     }
   }
+
+  /* ───────── 酒款卡：內容比卡片長時，底部顯示淡出提示 ───────── */
+  const zk = $(".zk"), zkRest = $(".zk-rest");
+  if (zk && zkRest && !zk.dataset.moreReady) {
+    zk.dataset.moreReady = "1";
+    const ph = $(".zk-photo", zk);
+    const upd = () => {
+      zk.style.setProperty("--zk-pw", `${ph ? ph.offsetWidth : 0}px`);
+      zk.classList.toggle("has-more", zkRest.scrollHeight - zkRest.clientHeight - zkRest.scrollTop > 6);
+    };
+    zkRest.addEventListener("scroll", upd, { passive: true });
+    addEventListener("resize", upd);
+    if ("ResizeObserver" in window) new ResizeObserver(upd).observe(zkRest);
+    upd();
+  }
+
+  /* ───────── 抽一支：隨機翻出一支酒（不會抽到正在看的這一支） ───────── */
+  $$("[data-lucky]").forEach((a) => {
+    if (a.dataset.luckyReady) return;
+    a.dataset.luckyReady = "1";
+    a.dataset.href0 = a.getAttribute("href");
+    a.addEventListener("click", () => {
+      const ids = window.SA_IDS || [];
+      if (!ids.length) return;
+      const cur = ((location.hash || "") + location.pathname).match(/S\d{4}/);
+      let id = ids[Math.floor(Math.random() * ids.length)];
+      for (let n = 0; n < 8 && cur && id === cur[0] && ids.length > 1; n++) id = ids[Math.floor(Math.random() * ids.length)];
+      a.setAttribute("href", a.dataset.href0.replace(/\/?$/, "/") + id + "/");
+      setTimeout(() => a.setAttribute("href", a.dataset.href0), 900);
+    }, true);
+  });
+
+  /* ───────── 品飲紀錄：「評分標準」在原地展開 ───────── */
+  $$("[data-score-help]").forEach((b) => {
+    if (b.dataset.ready) return;
+    b.dataset.ready = "1";
+    const pop = b.nextElementSibling;
+    const close = () => { pop.hidden = true; b.setAttribute("aria-expanded", "false"); };
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = pop.hidden;
+      $$("[data-score-help][aria-expanded=true]").forEach((o) => o !== b && o.click());
+      pop.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { close(); b.focus(); } });
+  });
 
   /* ───────── 首頁：酒酒（眼睛跟著游標、偶爾眨眼） ───────── */
   const jj = $("[data-jiujiu] .jj");
